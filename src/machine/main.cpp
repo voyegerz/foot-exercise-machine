@@ -15,8 +15,8 @@
 // Example: 200 steps/rev * 8 microsteps = 1600 steps/rev. 
 // Gear ratio? Linear actuator pitch?
 // Let's assume 1mm linear = X degrees.
-// For now, keep generic 50.0. User must calibrate this.
-const float STEPS_PER_DEGREE = 50.0; 
+// For now, keep generic 500.0. User must calibrate this.- i caliberated this and it is 1500 steps per degree i set my dm542 to 3200 pulses/rev
+const float STEPS_PER_DEGREE = 6818.0; 
 const int MOTOR_MAX_SPEED = 2000;
 const int MOTOR_ACCEL = 1000;
 const int JOG_SPEED_FAST = 800; // Coarse continuous
@@ -47,7 +47,6 @@ int cyclePhase = 0;
 // 4: Cycle End (Increment & Loop)
 
 // Button Debounce
-unsigned long lastBtnPress = 0;
 
 // ESP-NOW Callbacks
 void OnDataRecv(const uint8_t * mac, const uint8_t *incomingData, int len) {
@@ -218,14 +217,27 @@ void handleRunning() {
 }
 
 void loop() {
-  // Check Pause Button
-  if (digitalRead(PIN_BTN_PAUSE) == LOW) {
-      if (millis() - lastBtnPress > 500) {
-          if (currentState == STATE_RUNNING) currentState = STATE_PAUSED;
-          else if (currentState == STATE_PAUSED) currentState = STATE_RUNNING;
-          lastBtnPress = millis();
+  // Check Pause Button (Debounced Edge Detection)
+  static int lastReading = HIGH;
+  static int buttonState = HIGH;
+  static unsigned long lastDebounceTime = 0;
+  
+  int reading = digitalRead(PIN_BTN_PAUSE);
+
+  if (reading != lastReading) {
+      lastDebounceTime = millis();
+  }
+
+  if ((millis() - lastDebounceTime) > 50) {
+      if (reading != buttonState) {
+          buttonState = reading;
+          if (buttonState == LOW) {
+              if (currentState == STATE_RUNNING) currentState = STATE_PAUSED;
+              else if (currentState == STATE_PAUSED) currentState = STATE_RUNNING;
+          }
       }
   }
+  lastReading = reading;
 
   // Handle Logic
   if (currentState == STATE_RUNNING) {
