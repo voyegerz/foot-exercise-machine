@@ -15,8 +15,8 @@
 // Example: 200 steps/rev * 8 microsteps = 1600 steps/rev. 
 // Gear ratio? Linear actuator pitch?
 // Let's assume 1mm linear = X degrees.
-// For now, keep generic 500.0. User must calibrate this.- i caliberated this and it is 1500 steps per degree i set my dm542 to 3200 pulses/rev
-const float STEPS_PER_DEGREE = 6818.0; 
+// For now, keep generic 500.0. User must calibrate this.- i caliberated this and it is 3787.7 steps per degree , i set my dm542 to 3200 pulses/rev
+const float STEPS_PER_DEGREE = 3787.7; 
 const int MOTOR_MAX_SPEED = 2000;
 const int MOTOR_ACCEL = 1000;
 const int JOG_SPEED_FAST = 800; // Coarse continuous
@@ -139,6 +139,7 @@ void setup() {
   // Motor Setup
   stepper.setMaxSpeed(MOTOR_MAX_SPEED);
   stepper.setAcceleration(MOTOR_ACCEL);
+  stepper.setMinPulseWidth(20);
 
   // WiFi / ESP-NOW
   WiFi.mode(WIFI_STA);
