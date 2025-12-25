@@ -180,6 +180,7 @@ static void evt_pause_run(lv_event_t * e) {
         lv_label_set_text(btn_pause_label, "PAUSE");
     } else if (machineStatus.state == STATE_COMPLETED) {
         // Go back to CLP
+        sendCommand(CMD_STOP);
         show_screen(scr_clp);
     }
 }
@@ -499,15 +500,19 @@ void OnDataRecv(const uint8_t * mac, const uint8_t *incomingData, int len) {
         }
         
         switch(machineStatus.state) {
-            case STATE_RUNNING: lv_label_set_text(lbl_run_status, "Status: Running"); break;
-            case STATE_PAUSED: lv_label_set_text(lbl_run_status, "Status: Paused"); break;
-            case STATE_COMPLETED: lv_label_set_text(lbl_run_status, "Status: Completed!"); break;
+            case STATE_RUNNING: 
+                lv_label_set_text(lbl_run_status, "Status: Running");
+                lv_label_set_text(btn_pause_label, "PAUSE");
+                break;
+            case STATE_PAUSED: 
+                lv_label_set_text(lbl_run_status, "Status: Paused"); 
+                lv_label_set_text(btn_pause_label, "RESUME");
+                break;
+            case STATE_COMPLETED: 
+                lv_label_set_text(lbl_run_status, "Status: Completed!"); 
+                lv_label_set_text(btn_pause_label, "FINISH");
+                break;
             default: break;
-        }
-        
-        if (machineStatus.state == STATE_COMPLETED) {
-            lv_label_set_text(btn_pause_label, "FINISH");
-            // Could auto-redirect to summary or home
         }
     }
 }
