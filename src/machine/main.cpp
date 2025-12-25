@@ -218,14 +218,29 @@ void handleRunning() {
 }
 
 void loop() {
-  // Check Pause Button (Hold to Pause, Release to Resume)
+  // Check Pause Button (Integrator/Counter Debounce)
+  // Robust against noise (fixes "Not Responding") and bounce (fixes "Flickering")
+  static int btnIntegrator = 0;
   static bool pausedByButton = false;
+  
   if (digitalRead(PIN_BTN_PAUSE) == LOW) {
+      // Button Pressed (accumulate confidence)
+      if (btnIntegrator < 20) btnIntegrator++;
+  } else {
+      // Button Released (decay confidence)
+      if (btnIntegrator > 0) btnIntegrator--;
+  }
+
+  // Threshold Checks
+  if (btnIntegrator >= 15) { 
+      // Confirmed Pressed (Mostly LOW)
       if (currentState == STATE_RUNNING) {
           currentState = STATE_PAUSED;
           pausedByButton = true;
       }
-  } else {
+  } 
+  else if (btnIntegrator == 0) {
+      // Confirmed Released (Solidly HIGH)
       if (pausedByButton) {
           if (currentState == STATE_PAUSED) {
               currentState = STATE_RUNNING;

@@ -485,11 +485,15 @@ void OnDataRecv(const uint8_t * mac, const uint8_t *incomingData, int len) {
     // Update Homing / CLP Angle Display
     if (lv_scr_act() == scr_homing) {
         lv_meter_set_indicator_value(meter_homing, needle_homing_act, machineStatus.currentAngle);
-        lv_label_set_text_fmt(lbl_homing_val, "Angle Pos: %.1f deg", machineStatus.currentAngle);
+        int d_int = (int)machineStatus.currentAngle;
+        int d_dec = abs((int)((machineStatus.currentAngle - d_int) * 10));
+        lv_label_set_text_fmt(lbl_homing_val, "Angle Pos: %d.%d deg", d_int, d_dec);
     } 
     else if (lv_scr_act() == scr_clp) {
         lv_meter_set_indicator_value(meter_clp, needle_clp_act, machineStatus.currentAngle);
-        lv_label_set_text_fmt(lbl_clp_val, "Angle Pos: %.1f deg", machineStatus.currentAngle);
+        int d_int = (int)machineStatus.currentAngle;
+        int d_dec = abs((int)((machineStatus.currentAngle - d_int) * 10));
+        lv_label_set_text_fmt(lbl_clp_val, "Angle Pos: %d.%d deg", d_int, d_dec);
     }
     
     // Update Running Screen
